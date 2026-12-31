@@ -1,79 +1,70 @@
-
-<!DOCTYPE html>
-<html lang="ur">
+<!doctype html>
+<html lang="ur" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TikTok Multi Publisher</title>
 <style>
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101018;
-  color: white;
-  font-family: Arial;
-}
-h2 {text-align:center;color:#ff315b}
-.box {
-  background:#222230;
-  padding:18px;
-  border-radius:12px;
-  margin-top:15px;
-}
-input, textarea {
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  box-sizing:border-box;
-  border-radius:8px;
-  border:0;
-}
-button {
-  width:100%;
-  padding:15px;
-  margin-top:15px;
-  background:#ff315b;
-  color:white;
-  border:0;
-  border-radius:8px;
-  font-size:17px;
-}
-.account {padding:10px}
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#151923;--line:#2a3140;--muted:#9ba5b5;--pink:#fe2c55;--cyan:#25f4ee}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#10131c,#090a0e);color:#f7f8fa;font-family:Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;margin:10px 0}p{color:var(--muted);line-height:1.7}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+h2{font-size:18px;margin:0 0 14px}.accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.account{border:1px solid var(--line);border-radius:14px;padding:13px;background:#10141c}
+.account strong{display:block;margin-bottom:7px}.status{font-size:13px;color:var(--muted);margin-bottom:12px}
+button{border:0;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer;background:var(--pink);color:white}
+button.secondary{background:#293142;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;margin:12px 0 7px;font-weight:bold}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;background:#0d1118;color:white;padding:12px;font:inherit}
+textarea{min-height:105px;resize:vertical}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.preview{max-width:260px;max-height:300px;border-radius:12px;margin-top:12px;display:none}
+.notice{border-right:4px solid var(--cyan);background:#102027;padding:12px;border-radius:8px;color:#d7f7f5;font-size:14px;line-height:1.7}
+.small{font-size:12px;color:var(--muted)}#message{margin-top:12px;line-height:1.7}
+@media(max-width:520px){h1{font-size:22px}.card{padding:14px}}
 </style>
 </head>
-<body>
-<h2>TikTok Multi Publisher</h2>
-
-<div class="box">
-<h3>My TikTok Accounts</h3>
-<div class="account">☑ Account 1</div>
-<div class="account">☑ Account 2</div>
-<div class="account">☑ Account 3</div>
-<div class="account">☑ Account 4</div>
-<div class="account">☑ Account 5</div>
-</div>
-
-<div class="box">
-<h3>Upload Photo / Video</h3>
-<input type="file" id="media" accept="image/*,video/*">
-<h3>Write Caption</h3>
-<textarea id="caption" rows="5"
-placeholder="اپنی پوسٹ یہاں لکھیں"></textarea>
-<button onclick="preview()">Preview Post</button>
-<div id="result"></div>
-</div>
-
+<body><main>
+<div class="top"><div><h1>🎵 TikTok Multi Publisher</h1><p>ایک جگہ سے پانچ TikTok اکاؤنٹس کا انتظام</p></div><span class="pill" id="serverState">سرور چیک ہو رہا ہے…</span></div>
+<div class="notice">اپنے TikTok پاس ورڈ یہاں مت لکھیں۔ ہر اکاؤنٹ کو صرف TikTok کے آفیشل اجازت والے صفحے سے کنیکٹ کیا جائے گا۔ ابھی Developer API کی منظوری کے بغیر اصل پوسٹنگ دستیاب نہیں۔</div>
+<section class="card"><h2>آپ کے TikTok اکاؤنٹس</h2><div class="accounts" id="accounts"></div></section>
+<section class="card"><h2>نئی پوسٹ تیار کریں</h2>
+<label for="video">ویڈیو منتخب کریں</label><input id="video" type="file" accept="video/mp4,video/webm,video/quicktime">
+<video id="preview" class="preview" controls></video>
+<label for="caption">کیپشن</label><textarea id="caption" maxlength="2200" placeholder="اپنی پوسٹ کا کیپشن یہاں لکھیں…"></textarea>
+<label for="privacy">پرائیویسی</label><select id="privacy"><option value="PUBLIC_TO_EVERYONE">عوامی (جب TikTok اجازت دے)</option><option value="SELF_ONLY">صرف میں</option></select>
+<div class="actions"><button id="publish" disabled>پانچوں اکاؤنٹس پر پوسٹ کریں</button><button class="secondary" id="clear">صاف کریں</button></div>
+<div id="message" class="small">پوسٹنگ کا بٹن API منظوری اور اصل پوسٹنگ سروس فعال ہونے تک بند ہے۔</div>
+</section>
+<section class="card"><h2>اگلا مرحلہ</h2><p>جب TikTok Developer Portal سے Client Key، Client Secret، اور Redirect URI مل جائیں گے تو انہیں سرور کی محفوظ Environment Variables میں شامل کرنا ہوگا۔ Client Secret کو GitHub یا اس صفحے پر کبھی نہ لکھیں۔</p><p class="small">یہ پروجیکٹ موبائل اور کمپیوٹر کے براؤزر کے لیے بنایا گیا ہے۔ اسے چلانے کے لیے Node.js والا سرور درکار ہے؛ صرف GitHub Pages پر OAuth اور محفوظ token storage نہیں چل سکتے۔</p></section>
+</main>
 <script>
-function preview(){
-let file=document.getElementById('media').files[0];
-let caption=document.getElementById('caption').value;
-if(!file){
-alert('Please select a photo or video');
-return;
+const accountsEl=document.getElementById("accounts"), stateEl=document.getElementById("serverState"), msg=document.getElementById("message");
+async function load(){
+ try{
+  const r=await fetch("/api/status"); const d=await r.json();
+  stateEl.textContent=d.configured?"سرور کنفیگر ہے":"API ابھی کنفیگر نہیں";
+  accountsEl.innerHTML="";
+  d.accounts.forEach(a=>{
+   const box=document.createElement("div");box.className="account";
+   const title=document.createElement("strong");title.textContent="اکاؤنٹ "+a.slot;
+   const status=document.createElement("div");status.className="status";status.textContent=a.connected?"منسلک: "+a.username:"ابھی منسلک نہیں";
+   const btn=document.createElement("button");btn.className=a.connected?"secondary":"";
+   btn.textContent=a.connected?"منقطع کریں":"TikTok کنیکٹ کریں";
+   btn.onclick=async()=>{if(a.connected){await fetch("/api/accounts/"+a.slot+"/disconnect",{method:"POST"});load()}else{location.href="/auth/tiktok/"+a.slot}};
+   if(!d.configured)btn.disabled=true;
+   box.append(title,status,btn);accountsEl.append(box);
+  });
+  if(!d.configured)msg.textContent="Developer API کی تفصیلات آنے کے بعد اکاؤنٹس کنیکٹ کرنے کے بٹن فعال ہوں گے۔";
+ }catch(e){stateEl.textContent="سرور دستیاب نہیں";msg.textContent="یہ صفحہ صرف Node.js سرور پر چلائیں، GitHub Pages پر API endpoints دستیاب نہیں ہوں گے۔"}
 }
-document.getElementById('result').innerHTML=
-'<p>File: '+file.name+'</p><p>Caption: '+caption+'</p><p>Post ready for review.</p>';
-}
-</script>
-</body>
-</html>
+document.getElementById("video").addEventListener("change",e=>{
+ const f=e.target.files[0],v=document.getElementById("preview");
+ if(f){v.src=URL.createObjectURL(f);v.style.display="block"}else{v.removeAttribute("src");v.style.display="none"}
+});
+document.getElementById("clear").onclick=()=>{document.getElementById("video").value="";document.getElementById("caption").value="";document.getElementById("preview").style.display="none";msg.textContent="فارم صاف کر دیا گیا۔"};
+document.getElementById("publish").onclick=async()=>{
+ const f=document.getElementById("video").files[0];if(!f){msg.textContent="پہلے ویڈیو منتخب کریں۔";return}
+ const form=new FormData();form.append("video",f);form.append("caption",document.getElementById("caption").value);form.append("privacy",document.getElementById("privacy").value);
+ const r=await fetch("/api/publish",{method:"POST",body:form});const d=await r.json();msg.textContent=d.detail||d.error||"درخواست مکمل نہیں ہوئی۔";
+};
+load();if(new URLSearchParams(location.search).has("connected"))msg.textContent="TikTok اکاؤنٹ کنیکٹ ہو گیا۔";
+</script></body></html>
