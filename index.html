@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Multi Publisher</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101018;
+  color: white;
+  font-family: Arial;
+}
+h2 {text-align:center;color:#ff315b}
+.box {
+  background:#222230;
+  padding:18px;
+  border-radius:12px;
+  margin-top:15px;
+}
+input, textarea {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  box-sizing:border-box;
+  border-radius:8px;
+  border:0;
+}
+button {
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  background:#ff315b;
+  color:white;
+  border:0;
+  border-radius:8px;
+  font-size:17px;
+}
+.account {padding:10px}
+</style>
+</head>
+<body>
+<h2>TikTok Multi Publisher</h2>
+
+<div class="box">
+<h3>My TikTok Accounts</h3>
+<div class="account">☑ Account 1</div>
+<div class="account">☑ Account 2</div>
+<div class="account">☑ Account 3</div>
+<div class="account">☑ Account 4</div>
+<div class="account">☑ Account 5</div>
+</div>
+
+<div class="box">
+<h3>Upload Photo / Video</h3>
+<input type="file" id="media" accept="image/*,video/*">
+<h3>Write Caption</h3>
+<textarea id="caption" rows="5"
+placeholder="اپنی پوسٹ یہاں لکھیں"></textarea>
+<button onclick="preview()">Preview Post</button>
+<div id="result"></div>
+</div>
+
+<script>
+function preview(){
+let file=document.getElementById('media').files[0];
+let caption=document.getElementById('caption').value;
+if(!file){
+alert('Please select a photo or video');
+return;
+}
+document.getElementById('result').innerHTML=
+'<p>File: '+file.name+'</p><p>Caption: '+caption+'</p><p>Post ready for review.</p>';
+}
+</script>
+</body>
+</html>
